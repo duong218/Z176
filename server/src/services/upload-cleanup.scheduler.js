@@ -67,7 +67,6 @@ async function runUploadCleanup() {
 // Khởi tạo Cron Job và chạy ngay 1 lần lúc server khởi động
 export function initUploadCleanupScheduler() {
   cron.schedule(CRON_EXPRESSION, runUploadCleanup, { timezone: TIMEZONE });
-  console.log(`[upload-cleanup] Đã đăng ký cron dọn file tạm: "${CRON_EXPRESSION}" (${TIMEZONE})`);
 
   runUploadCleanup().catch((err) => {
     console.error('[upload-cleanup] Lần chạy dọn dẹp lúc khởi động thất bại:', err.message);

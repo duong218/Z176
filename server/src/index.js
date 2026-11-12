@@ -24,11 +24,6 @@ async function main() {
     console.info(
       `[seed] Admin created: username="${seedResult.adminResult.username}" mustChangePassword=${seedResult.adminResult.mustChangePassword}`,
     );
-  } else if (env.seedOnStart && !seedResult.adminResult.seeded) {
-    // eslint-disable-next-line no-console
-    console.warn(
-      `[seed] Admin not created (${seedResult.adminResult.reason}). Set ADMIN_SEED_EMAIL + ADMIN_SEED_PASSWORD in server/.env — see .env.example`,
-    );
   }
 
   // --- Đăng ký các tiến trình Cron định kỳ chạy nền ---

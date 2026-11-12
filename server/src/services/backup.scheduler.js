@@ -46,7 +46,6 @@ async function runScheduledBackup() {
 // Khởi tạo và đăng ký Cron Job khi server khởi động
 export function initBackupScheduler() {
   cron.schedule(CRON_EXPRESSION, runScheduledBackup, { timezone: TIMEZONE });
-  console.log(`[backup-scheduler] Đã đăng ký cron backup tự động: "${CRON_EXPRESSION}" (${TIMEZONE})`);
 }
 
 export { runScheduledBackup };

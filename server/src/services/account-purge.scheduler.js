@@ -31,7 +31,6 @@ async function runAccountPurge() {
 // Khởi tạo và đăng ký Cron Job khi server khởi động
 export function initAccountPurgeScheduler() {
   cron.schedule(CRON_EXPRESSION, runAccountPurge, { timezone: TIMEZONE });
-  console.log(`[account-purge] Đã đăng ký cron xóa cứng tài khoản khóa lâu: "${CRON_EXPRESSION}" (${TIMEZONE})`);
 }
 
 export { runAccountPurge };
