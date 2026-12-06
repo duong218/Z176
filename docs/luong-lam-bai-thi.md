@@ -69,9 +69,9 @@ Khi thí sinh mở `ExamModal.jsx`, client gửi `GET /api/exam-attempts/my-exam
 Khi thí sinh bấm *"Bắt đầu làm bài"*, client gửi `POST /api/exam-attempts/start`:
 - **Trường hợp tiếp tục (Resume)**: Nếu đang có lượt `in_progress` còn hạn, hệ thống trả về ngay lượt thi đó (`resumed: true`) kèm `expiresAt` ban đầu, không tạo bản ghi mới và không làm mất lượt thi.
 - **Trường hợp bắt đầu mới**:
-  1. Kiểm tra số lượt thi đã sử dụng: `attemptsUsed < (MAX_OFFICIAL_ATTEMPTS + extraAttemptsGranted)`. Nếu hết lượt -> chặn với lỗi `ATTEMPTS_EXHAUSTED`.
-  2. Tạo bản ghi `ExamAttempt` mới với `status = 'in_progress'`, `startedAt = now`, `expiresAt = now + durationMinutes * 60000`.
-  3. Tăng `attemptsUsed` trong `ExamCandidate`.
+  1. Kiểm tra khung giờ kỳ thi: trước `startDate` -> lỗi `EXAM_NOT_STARTED`, sau `endDate` -> lỗi `EXAM_ENDED`. Chỉ chặn việc *bắt đầu* lượt mới; lượt đang dở vẫn được làm tiếp và nộp sau `endDate`.
+  2. Đếm số lượt đã kết thúc (`finishedCount`: các lượt chính thức khác `in_progress`). Nếu `finishedCount >= MAX_OFFICIAL_ATTEMPTS + extraAttemptsGranted` -> chặn với lỗi `ATTEMPT_LIMIT_REACHED`.
+  3. Tạo bản ghi `ExamAttempt` mới với `status = 'in_progress'`, `startedAt = now`, `expiresAt = now + durationMinutes * 60000`.
   4. Kích hoạt sinh snapshot câu hỏi cá nhân hóa (`generateAttemptQuestionSnapshot`).
 
 ### 3. Xáo trộn Câu hỏi & Đáp án Cá nhân hóa (`AttemptQuestion`)

@@ -316,7 +316,7 @@ Quy trình làm bài thi của thí sinh được thiết kế nghiêm ngặt qu
     *   Nếu phát hiện thí sinh đang có lượt `in_progress` chưa hết hạn: Trả về trạng thái làm bài dở dang kèm danh sách các đáp án đã autosave (`savedAnswers`) để khôi phục giao diện.
     *   Nếu phát hiện lượt cũ bị ngắt kết nối quá 60 giây: Kích hoạt tự động nộp bài ngay tại thời điểm request.
 2.  **Khởi tạo Lượt thi (`POST /api/exam-attempts/start`)**:
-    *   Kiểm tra số lượt: `attemptsUsed < (MAX_OFFICIAL_ATTEMPTS + extraAttemptsGranted)`. Nếu vượt quá -> Chặn với lỗi `ATTEMPTS_EXHAUSTED`.
+    *   Kiểm tra số lượt: đếm số lượt đã kết thúc (`finishedCount`). Nếu `finishedCount >= MAX_OFFICIAL_ATTEMPTS + extraAttemptsGranted` -> Chặn với lỗi `ATTEMPT_LIMIT_REACHED`.
     *   Tạo bản ghi `ExamAttempt` mới (`status = 'in_progress'`, `startedAt = now`, `expiresAt = now + durationMinutes * 60000`).
     *   **Sinh snapshot xáo trộn độc lập (`AttemptQuestion`)**:
         *   Lấy danh sách câu hỏi trong mã đề của phòng ban.
@@ -434,6 +434,6 @@ sequenceDiagram
 | **Examiner** | `STUDY_DOC_SCOPE_INVALID` | Đặt tài liệu scope `DepartmentSpecific` nhưng không chỉ định `departmentId`. | Chặn lưu tài liệu, báo lỗi thiếu trường phòng ban bắt buộc. |
 | **Leader** | `NOT_ENOUGH_QUESTIONS` | Ngân hàng câu hỏi của một số phòng ban không đủ số lượng câu hỏi dù đã áp dụng bù đắp. | Chặn phát hành kỳ thi, trả về danh sách chi tiết các phòng ban đang bị thiếu câu hỏi. |
 | **Leader** | `NO_CANDIDATES_AVAILABLE` | Toàn hệ thống không có nhân viên nào đang ở trạng thái `isActive: true`. | Chặn phát hành và thông báo không có thí sinh khả dụng. |
-| **Candidate**| `ATTEMPTS_EXHAUSTED` | Thí sinh đã sử dụng hết số lượt thi cho phép (`attemptsUsed >= MAX + extra`). | Chặn bắt đầu lượt mới, hiển thị màn hình thông báo đã hoàn thành bài thi. |
+| **Candidate**| `ATTEMPT_LIMIT_REACHED` | Thí sinh đã sử dụng hết số lượt thi cho phép (`finishedCount >= MAX + extra`). | Chặn bắt đầu lượt mới, hiển thị màn hình thông báo đã hoàn thành bài thi. |
 | **Candidate**| `CANDIDATE_NOT_ASSIGNED` | Thí sinh không có tên trong danh sách được gán mã đề của kỳ thi đang mở. | Hiển thị thông báo thí sinh không thuộc đối tượng tham gia kỳ thi này. |
 | **Candidate**| `EXAM_ATTEMPT_TIMEOUT` | Thí sinh ngắt kết nối/rời phòng thi quá 60 giây không gửi heartbeat. | Tự động đóng bài thi, chuyển trạng thái `submitted` với lý do `inactive_timeout` và chấm điểm. |

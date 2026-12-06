@@ -8,7 +8,7 @@
 | `server/src/services/exam-code-generation.service.js` | Chứa toàn bộ logic **thuật toán sinh đề và phân bổ thí sinh**: tính toán câu hỏi, trộn đề Fisher–Yates, cơ chế bù đắp câu hỏi, tạo mã đề, gán thí sinh, và tự động gán nhân viên mới tạo sau khi kỳ thi đã phát hành. |
 | `server/src/models/exam-code.model.js` | Lưu trữ 1 mã đề (`ExamCode` - ví dụ `D3F9A1-KYTHUAT`), gắn với 1 kỳ thi (`examId`) và 1 phòng ban cụ thể (`departmentId`), kèm chuỗi mã băm `fingerprint` (SHA-256). |
 | `server/src/models/exam-code-question.model.js` | Lưu danh sách câu hỏi (`questionId`) thuộc về 1 mã đề cụ thể (`examCodeId`), kèm số thứ tự hiển thị index. |
-| `server/src/models/exam-candidate.model.js` | Lưu bảng phân bổ "nhân viên nào được gán mã đề nào trong kỳ thi nào", quản lý số lượt thi đã dùng (`attemptsUsed`) và số lượt cấp thêm (`extraAttemptsGranted`). |
+| `server/src/models/exam-candidate.model.js` | Lưu bảng phân bổ "nhân viên nào được gán mã đề nào trong kỳ thi nào", quản lý số lượt cấp thêm (`extraAttemptsGranted`); số lượt đã dùng không lưu ở đây mà được đếm từ các `ExamAttempt` đã kết thúc. |
 | `server/src/controllers/exam.controller.js` | Nhận request HTTP `POST /api/exams/:id/publish`, gọi `publishExam`, ghi vết audit log hệ thống. |
 
 ---
@@ -115,7 +115,7 @@ Với mỗi nhân viên chưa được gán đề trong phòng ban:
 
 ### Bước 4 — Gán Thí sinh vào Mã đề (`ExamCandidate`)
 - Với mỗi nhân viên, hệ thống tạo bản ghi `ExamCandidate` liên kết `examId`, `employeeId`, và `examCodeId` vừa tạo riêng cho người đó.
-- Mặc định khởi tạo `attemptsUsed = 0` và `extraAttemptsGranted = 0`.
+- Mặc định `extraAttemptsGranted = 0` (số lượt đã dùng không lưu ở đây, được đếm từ `ExamAttempt`).
 
 ---
 
