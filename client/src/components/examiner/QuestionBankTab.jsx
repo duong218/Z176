@@ -628,7 +628,7 @@ export const QuestionBankTab = ({ initialFilter } = {}) => {
       {/* Toolbar & Filters */}
       {/* MỚI — animate-fade-in-up: đồng bộ hiệu ứng xuất hiện khi tab vừa tải
           xong, cùng pattern với AccountTab.jsx bên Admin. */}
-      <div className="animate-fade-in-up bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4" style={{ '--stagger-delay': '0ms' }}>
+      <div className="relative z-20 animate-fade-in-up bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4" style={{ '--stagger-delay': '0ms' }}>
         <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <input
