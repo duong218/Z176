@@ -220,6 +220,7 @@ export const reportService = {
         $group: {
           _id: '$exam._id',
           examTitle: { $first: '$exam.title' },
+          examUpdatedAt: { $first: '$exam.updatedAt' },
           topicName: { $first: '$topic.name' },
           totalSubmissions: { $sum: 1 },
           passedCount: { $sum: { $cond: ['$passed', 1, 0] } },
@@ -231,6 +232,7 @@ export const reportService = {
         $project: {
           _id: 1,
           examTitle: 1,
+          examUpdatedAt: 1,
           topicName: { $ifNull: ['$topicName', 'Chưa gán chủ đề'] },
           totalSubmissions: 1,
           totalCandidates: { $size: '$uniqueCandidates' },
@@ -246,7 +248,7 @@ export const reportService = {
           avgScore: 1,
         },
       },
-      { $sort: { examTitle: 1 } },
+      { $sort: { examUpdatedAt: -1, examTitle: 1 } },
     ];
 
     const results = await Result.aggregate(pipeline);
@@ -552,7 +554,7 @@ export const reportService = {
     };
   },
 
-  // Lấy chi tiết mã đề và từng câu hỏi/đáp án thí sinh đã chọn theo Result ID (dành cho Leader/Admin)
+  //* Lấy chi tiết mã đề và từng câu hỏi/đáp án thí sinh đã chọn theo Result ID (dành cho Leader/Admin)
   async getDetailedResultById(resultId) {
     if (!mongoose.Types.ObjectId.isValid(resultId)) {
       throw new ApiError(400, 'ID kết quả không hợp lệ', 'INVALID_RESULT_ID');

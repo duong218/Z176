@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FileText, Search, Filter, ChevronLeft, ChevronRight, RotateCcw, Eye, X, CheckCircle2, XCircle } from 'lucide-react';
+import { FileText, Search, Filter, ChevronLeft, ChevronRight, RotateCcw, Eye, X, CheckCircle2, XCircle, ChevronDown } from 'lucide-react';
 import { fetchDetailedResults, fetchResultsByExam, fetchDetailedResultById, exportReport } from '../../services/report.service';
 import { grantExtraAttempt } from '../../services/exam-review.service';
 import { useToast } from '../ToastContext';
@@ -18,6 +18,7 @@ export const DetailedResultsTab = () => {
   useScrollLock(detailModal.open);
 
   const [exams, setExams] = useState([]);
+  const [examDropdownOpen, setExamDropdownOpen] = useState(false);
   const [filters, setFilters] = useState({
     search: '',
     examId: '',
@@ -135,7 +136,7 @@ export const DetailedResultsTab = () => {
       </div>
 
       {/* Bộ lọc — xếp cột đơn trên mobile, đủ chiều cao 48px cho mỗi ô theo design system */}
-      <div className="animate-fade-in-up bg-white rounded-xl border border-[#E2E8F0] p-4" style={{ '--stagger-delay': '80ms' }}>
+      <div className="relative z-20 animate-fade-in-up bg-white rounded-xl border border-[#E2E8F0] p-4" style={{ '--stagger-delay': '80ms' }}>
         <form onSubmit={applyFilters} className="flex flex-col md:flex-row gap-3">
           <div className="flex-1 relative">
             <Search className="w-5 h-5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -148,20 +149,59 @@ export const DetailedResultsTab = () => {
               className="w-full h-12 pl-10 pr-4 bg-white border border-[#E2E8F0] rounded-[10px] text-base text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#0693E3] focus:border-[#008BC5]"
             />
           </div>
-          <div className="w-full md:w-56">
-            <select
-              name="examId"
-              value={filters.examId}
-              onChange={handleFilterChange}
-              className="w-full h-12 px-4 bg-white border border-[#E2E8F0] rounded-[10px] text-base text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0693E3] focus:border-[#008BC5]"
+          <div className="relative w-full md:w-64">
+            <button
+              type="button"
+              onClick={() => setExamDropdownOpen((prev) => !prev)}
+              className="w-full h-12 px-4 bg-white border border-[#E2E8F0] rounded-[10px] text-base text-[#0F172A] flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-[#0693E3] focus:border-[#008BC5]"
             >
-              <option value="">Tất cả kỳ thi</option>
-              {exams.map((exam) => (
-                <option key={exam._id} value={exam._id}>
-                  {exam.examTitle}
-                </option>
-              ))}
-            </select>
+              <span className="truncate">
+                {filters.examId
+                  ? exams.find((e) => e._id === filters.examId)?.examTitle || 'Tất cả kỳ thi'
+                  : 'Tất cả kỳ thi'}
+              </span>
+              <ChevronDown className="w-4 h-4 text-[#64748B] shrink-0" />
+            </button>
+            {examDropdownOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setExamDropdownOpen(false)}
+                />
+                <div className="absolute left-0 right-0 mt-1 z-20 bg-white border border-[#E2E8F0] rounded-[10px] shadow-lg max-h-[220px] overflow-y-auto py-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFilters((prev) => ({ ...prev, examId: '' }));
+                      setExamDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-4 py-2.5 text-sm hover:bg-[#F6F8FA] transition-colors ${
+                      !filters.examId ? 'bg-[#EAF6FF] text-[#008BC5] font-semibold' : 'text-[#0F172A]'
+                    }`}
+                  >
+                    Tất cả kỳ thi
+                  </button>
+                  {exams.map((exam) => (
+                    <button
+                      key={exam._id}
+                      type="button"
+                      onClick={() => {
+                        setFilters((prev) => ({ ...prev, examId: exam._id }));
+                        setExamDropdownOpen(false);
+                      }}
+                      className={`w-full text-left px-4 py-2.5 text-sm hover:bg-[#F6F8FA] transition-colors truncate ${
+                        filters.examId === exam._id
+                          ? 'bg-[#EAF6FF] text-[#008BC5] font-semibold'
+                          : 'text-[#0F172A]'
+                      }`}
+                      title={exam.examTitle}
+                    >
+                      {exam.examTitle}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           <div className="w-full md:w-44">
             <select
