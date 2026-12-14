@@ -37,6 +37,7 @@ export const fetchDetailedResults = async (filters = {}) => {
   if (filters.page) query.append('page', filters.page);
   if (filters.limit) query.append('limit', filters.limit);
   if (filters.departmentId) query.append('departmentId', filters.departmentId);
+  if (filters.examId) query.append('examId', filters.examId);
   if (filters.passed !== undefined && filters.passed !== '') query.append('passed', filters.passed);
   if (filters.startDate) query.append('startDate', filters.startDate);
   if (filters.endDate) query.append('endDate', filters.endDate);
@@ -84,6 +85,7 @@ const downloadReportBlob = async (path, filename) => {
 export const exportReport = async (filters = {}) => {
   const query = new URLSearchParams();
   if (filters.departmentId) query.append('departmentId', filters.departmentId);
+  if (filters.examId) query.append('examId', filters.examId);
   if (filters.passed !== undefined && filters.passed !== '') query.append('passed', filters.passed);
   if (filters.startDate) query.append('startDate', filters.startDate);
   if (filters.endDate) query.append('endDate', filters.endDate);

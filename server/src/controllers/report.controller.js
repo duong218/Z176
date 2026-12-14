@@ -52,12 +52,13 @@ export const reportController = {
     });
   }),
 
-  // Lấy danh sách kết quả thi chi tiết có hỗ trợ lọc (phòng ban, trạng thái đạt/trượt, khoảng thời gian)
+  // Lấy danh sách kết quả thi chi tiết có hỗ trợ lọc (phòng ban, kỳ thi, trạng thái đạt/trượt, khoảng thời gian)
   getDetailedResults: asyncHandler(async (req, res) => {
     const filters = {
       page: req.query.page,
       limit: req.query.limit,
       departmentId: req.query.departmentId,
+      examId: req.query.examId,
       passed: req.query.passed,
       startDate: req.query.startDate,
       endDate: req.query.endDate,
@@ -74,6 +75,7 @@ export const reportController = {
   exportDetailedResultsExcel: asyncHandler(async (req, res) => {
     const filters = {
       departmentId: req.query.departmentId,
+      examId: req.query.examId,
       passed: req.query.passed,
       startDate: req.query.startDate,
       endDate: req.query.endDate,

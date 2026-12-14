@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { FileText, Search, Filter, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
-import { fetchDetailedResults, exportReport } from '../../services/report.service';
+import { fetchDetailedResults, fetchResultsByExam, exportReport } from '../../services/report.service';
 import { grantExtraAttempt } from '../../services/exam-review.service';
 import { useToast } from '../ToastContext';
 import { useConfirm } from '../ConfirmDialog';
@@ -14,8 +14,10 @@ export const DetailedResultsTab = () => {
   const [error, setError] = useState(null);
   const [grantingId, setGrantingId] = useState(null);
 
+  const [exams, setExams] = useState([]);
   const [filters, setFilters] = useState({
     search: '',
+    examId: '',
     passed: '',
     startDate: '',
     endDate: '',
@@ -23,6 +25,13 @@ export const DetailedResultsTab = () => {
 
   useEffect(() => {
     loadData(1);
+    fetchResultsByExam()
+      .then((res) => {
+        if (res?.success && Array.isArray(res.data)) {
+          setExams(res.data);
+        }
+      })
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -125,7 +134,22 @@ export const DetailedResultsTab = () => {
               className="w-full h-12 pl-10 pr-4 bg-white border border-[#E2E8F0] rounded-[10px] text-base text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#0693E3] focus:border-[#008BC5]"
             />
           </div>
-          <div className="w-full md:w-48">
+          <div className="w-full md:w-56">
+            <select
+              name="examId"
+              value={filters.examId}
+              onChange={handleFilterChange}
+              className="w-full h-12 px-4 bg-white border border-[#E2E8F0] rounded-[10px] text-base text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0693E3] focus:border-[#008BC5]"
+            >
+              <option value="">Tất cả kỳ thi</option>
+              {exams.map((exam) => (
+                <option key={exam._id} value={exam._id}>
+                  {exam.examTitle}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="w-full md:w-44">
             <select
               name="passed"
               value={filters.passed}

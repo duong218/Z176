@@ -318,6 +318,9 @@ export const reportService = {
     if (filters.departmentId) {
       matchStage['department._id'] = new mongoose.Types.ObjectId(filters.departmentId);
     }
+    if (filters.examId) {
+      matchStage['exam._id'] = new mongoose.Types.ObjectId(filters.examId);
+    }
     if (filters.passed !== undefined && filters.passed !== '') {
       matchStage['passed'] = filters.passed === 'true';
     }
@@ -379,6 +382,9 @@ export const reportService = {
     const matchStage = {};
     if (filters.departmentId) {
       matchStage['department._id'] = new mongoose.Types.ObjectId(filters.departmentId);
+    }
+    if (filters.examId) {
+      matchStage['exam._id'] = new mongoose.Types.ObjectId(filters.examId);
     }
     if (filters.passed !== undefined && filters.passed !== '') {
       matchStage['passed'] = filters.passed === 'true';
