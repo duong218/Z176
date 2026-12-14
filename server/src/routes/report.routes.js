@@ -23,6 +23,7 @@ router.get('/overview', reportController.getOverviewStats);
 router.get('/by-department', reportController.getResultsByDepartment);
 router.get('/by-exam', reportController.getResultsByExam);
 router.get('/results', reportController.getDetailedResults);
+router.get('/results/:resultId', reportController.getDetailedResultById);
 router.get('/export', reportController.exportDetailedResultsExcel);
 router.get('/export-by-exam', reportController.exportResultsByExamExcel);
 

@@ -8,6 +8,16 @@ import xlsx from 'xlsx';
 import ExcelJS from 'exceljs';
 import { Result } from '../models/result.model.js';
 import { Employee } from '../models/employee.model.js';
+import {
+  ExamAttempt,
+  ExamCandidate,
+  ExamCode,
+  AttemptQuestion,
+  Question,
+  Answer,
+  CandidateAnswer,
+} from '../models/index.js';
+import { ApiError } from '../utils/api-error.js';
 
 // Pipeline kết nối cơ sở (Base Pipeline): Result -> ExamAttempt -> ExamCandidate -> Employee -> Department -> Exam -> Topic
 const getBasePipeline = () => [
@@ -539,6 +549,92 @@ export const reportService = {
         departmentName: employee.departmentId?.name || null,
       },
       results,
+    };
+  },
+
+  // Lấy chi tiết mã đề và từng câu hỏi/đáp án thí sinh đã chọn theo Result ID (dành cho Leader/Admin)
+  async getDetailedResultById(resultId) {
+    if (!mongoose.Types.ObjectId.isValid(resultId)) {
+      throw new ApiError(400, 'ID kết quả không hợp lệ', 'INVALID_RESULT_ID');
+    }
+
+    const result = await Result.findById(resultId).lean();
+    if (!result) {
+      throw new ApiError(404, 'Không tìm thấy kết quả thi', 'RESULT_NOT_FOUND');
+    }
+
+    const attempt = await ExamAttempt.findById(result.examAttemptId).lean();
+    if (!attempt) {
+      throw new ApiError(404, 'Không tìm thấy lượt thi', 'ATTEMPT_NOT_FOUND');
+    }
+
+    const examCandidate = await ExamCandidate.findById(attempt.examCandidateId)
+      .populate({ path: 'employeeId', populate: { path: 'departmentId', select: 'name' } })
+      .populate('examId', 'title passThresholdPercent')
+      .populate('examCodeId', 'code')
+      .lean();
+
+    if (!examCandidate) {
+      throw new ApiError(404, 'Không tìm thấy thông tin thí sinh', 'CANDIDATE_NOT_FOUND');
+    }
+
+    const snapshot = await AttemptQuestion.find({ examAttemptId: attempt._id })
+      .sort({ orderIndex: 1 })
+      .lean();
+
+    const questionIds = snapshot.map((s) => s.questionId);
+    const answerIds = snapshot.flatMap((s) => s.answerOrder);
+
+    const [questions, answers, candidateAnswers] = await Promise.all([
+      Question.find({ _id: { $in: questionIds } }).lean(),
+      Answer.find({ _id: { $in: answerIds } }).lean(),
+      CandidateAnswer.find({ examAttemptId: attempt._id }).lean(),
+    ]);
+
+    const questionById = new Map(questions.map((q) => [q._id.toString(), q]));
+    const answerById = new Map(answers.map((a) => [a._id.toString(), a]));
+    const candAnswerByQid = new Map(candidateAnswers.map((ca) => [ca.questionId.toString(), ca]));
+
+    const items = snapshot
+      .filter((s) => questionById.has(s.questionId.toString()))
+      .map((s) => {
+        const q = questionById.get(s.questionId.toString());
+        const candAns = candAnswerByQid.get(q._id.toString());
+        const selectedSet = new Set((candAns?.selectedAnswerIds || []).map((id) => id.toString()));
+
+        return {
+          questionId: q._id,
+          orderIndex: s.orderIndex,
+          content: q.content,
+          answerType: q.answerType,
+          isCorrect: candAns ? Boolean(candAns.isCorrect) : false,
+          options: s.answerOrder
+            .filter((aid) => answerById.has(aid.toString()))
+            .map((aid) => {
+              const a = answerById.get(aid.toString());
+              return {
+                id: a._id,
+                content: a.content,
+                isCorrect: Boolean(a.isCorrect),
+                isSelected: selectedSet.has(a._id.toString()),
+              };
+            }),
+        };
+      });
+
+    return {
+      resultId: result._id,
+      examCode: examCandidate.examCodeId?.code || 'N/A',
+      examTitle: examCandidate.examId?.title || '',
+      employeeName: examCandidate.employeeId?.fullname || '',
+      employeeCode: examCandidate.employeeId?.employeeCode || null,
+      departmentName: examCandidate.employeeId?.departmentId?.name || '',
+      score: result.score,
+      correctCount: result.correctCount,
+      totalQuestions: result.totalQuestions,
+      passed: result.passed,
+      submittedAt: attempt.submittedAt,
+      questions: items,
     };
   },
 };
